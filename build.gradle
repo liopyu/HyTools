@@ -10,21 +10,28 @@ ext {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_version)
+    withSourcesJar()
+    withJavadocJar()
 }
 
 javadoc {
     options.addStringOption('Xdoclint:-missing', '-quiet')
 }
+
 repositories {
+    mavenCentral()
     maven { url 'https://dl.cloudsmith.io/public/lio/neotale/maven/' }
 }
+
 dependencies {
-    compileOnly(files("$hytaleHome/install/$patchline/package/game/latest/Server/HytaleServer.jar"))
+    implementation(files("$hytaleHome/install/$patchline/package/game/latest/Server/HytaleServer.jar"))
     implementation "net.liopyu:neotale:${neoTaleVersion}"
 }
 
 def serverRunDir = file("$projectDir/run")
-serverRunDir.mkdirs()
+if (!serverRunDir.exists()) {
+    serverRunDir.mkdirs()
+}
 
 tasks.register('updatePluginManifest') {
     def manifestFile = file('src/main/resources/manifest.json')
@@ -43,42 +50,51 @@ tasks.named('processResources') {
     dependsOn 'updatePluginManifest'
 }
 
-def hotswapModDir = file("$buildDir/hotswap-mod")
-
-tasks.register('syncHotswapMod', Sync) {
-    dependsOn 'classes'
-    into hotswapModDir
-    from(sourceSets.main.output)
-
-    from({
-        configurations.runtimeClasspath
-                .findAll { it.name.endsWith('.jar') }
-                .findAll { !it.name.equalsIgnoreCase('HytaleServer.jar') }
-                .collect { zipTree(it) }
-    })
-}
+def pluginDirForModsArg = sourceSets.main.java.srcDirs.first().parentFile.absolutePath
+def assetsZipPath = file("$hytaleHome/install/$patchline/package/game/latest/Assets.zip").absolutePath
+def serverJarPath = file("$hytaleHome/install/$patchline/package/game/latest/Server/HytaleServer.jar").absolutePath
 
 idea.project.settings.runConfigurations {
     'HytaleServer'(org.jetbrains.gradle.ext.Application) {
         mainClass = 'com.hypixel.hytale.Main'
         moduleName = project.idea.module.name + '.main'
 
-        def serverJar = file("$hytaleHome/install/$patchline/package/game/latest/Server/HytaleServer.jar").absolutePath
-        def assetsZip = file("$hytaleHome/install/$patchline/package/game/latest/Assets.zip").absolutePath
-        def hotswapDir = hotswapModDir.absolutePath
+        jvmArgs = "-Xms4G -Xmx10G"
 
-        jvmArgs = "-XX:AOTCache=HytaleServer.aot -Xms4G -Xmx10G -cp \"${serverJar}\""
+        programParameters = "--allow-op --assets=\"${assetsZipPath}\""
 
-        programParameters =
-                "--allow-op " +
-                        "--assets \"${assetsZip}\" " +
-                        "--backup --backup-dir backup --backup-frequency 720 " +
-                        "--mods \"${hotswapDir}\" "
+        if (includes_pack.toBoolean()) {
+            programParameters += " --mods=\"${pluginDirForModsArg}\""
+        }
 
         if (load_user_mods.toBoolean()) {
-            programParameters += "--mods \"$hytaleHome/UserData/Mods\" "
+            programParameters += " --mods=\"$hytaleHome/UserData/Mods\""
         }
 
         workingDirectory = serverRunDir.absolutePath
+    }
+}
+
+tasks.register('runServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the Hytale server with this plugin and default assets.'
+
+    dependsOn 'classes'
+
+    classpath = files(serverJarPath)
+    mainClass = 'com.hypixel.hytale.Main'
+
+    workingDir = serverRunDir
+
+    jvmArgs "-Xms4G", "-Xmx10G"
+
+    args '--allow-op', "--assets=${assetsZipPath}"
+
+    if (includes_pack.toBoolean()) {
+        args "--mods=${pluginDirForModsArg}"
+    }
+
+    if (load_user_mods.toBoolean()) {
+        args "--mods=$hytaleHome/UserData/Mods"
     }
 }
