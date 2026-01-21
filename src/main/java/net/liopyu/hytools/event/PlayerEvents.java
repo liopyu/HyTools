@@ -14,17 +14,17 @@ public final class PlayerEvents {
 
     @SubscribeEvent
     public static void onAddPlayerToWorld(AddPlayerToWorldEvent e) {
-        // System.out.println("[NeoTale-AllEvents][Player] AddPlayerToWorldEvent");
+        System.out.println("[NeoTale-AllEvents][Player] AddPlayerToWorldEvent");
     }
 
     @SubscribeEvent
     public static void onDrainPlayerFromWorld(DrainPlayerFromWorldEvent e) {
-        // System.out.println("[NeoTale-AllEvents][Player] DrainPlayerFromWorldEvent");
+        System.out.println("[NeoTale-AllEvents][Player] DrainPlayerFromWorldEvent");
     }
 
     @SubscribeEvent
     public static void onPlayerChat(PlayerChatEvent e) {
-        //  System.out.println("[NeoTale-AllEvents][Player] PlayerChatEvent");
+        System.out.println("[NeoTale-AllEvents][Player] PlayerChatEvent");
     }
 
     @SubscribeEvent

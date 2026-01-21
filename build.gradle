@@ -45,6 +45,17 @@ tasks.register('updatePluginManifest') {
         manifestFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifestJson))
     }
 }
+def modsRunDir = file("$serverRunDir/mods")
+
+tasks.register('prepareRunMods', Sync) {
+    dependsOn 'jar'
+    into modsRunDir
+    from(tasks.named('jar').flatMap { it.archiveFile })
+    from(configurations.runtimeClasspath) {
+        include '**/*.jar'
+        exclude 'HytaleServer.jar'
+    }
+}
 
 tasks.named('processResources') {
     dependsOn 'updatePluginManifest'
@@ -53,19 +64,13 @@ tasks.named('processResources') {
 def pluginDirForModsArg = sourceSets.main.java.srcDirs.first().parentFile.absolutePath
 def assetsZipPath = file("$hytaleHome/install/$patchline/package/game/latest/Assets.zip").absolutePath
 def serverJarPath = file("$hytaleHome/install/$patchline/package/game/latest/Server/HytaleServer.jar").absolutePath
-
 idea.project.settings.runConfigurations {
     'HytaleServer'(org.jetbrains.gradle.ext.Application) {
         mainClass = 'com.hypixel.hytale.Main'
         moduleName = project.idea.module.name + '.main'
-
         jvmArgs = "-Xms4G -Xmx10G"
 
-        programParameters = "--allow-op --assets=\"${assetsZipPath}\""
-
-        if (includes_pack.toBoolean()) {
-            programParameters += " --mods=\"${pluginDirForModsArg}\""
-        }
+        programParameters = "--allow-op --assets=\"${assetsZipPath}\" --mods=\"${modsRunDir.absolutePath}\""
 
         if (load_user_mods.toBoolean()) {
             programParameters += " --mods=\"$hytaleHome/UserData/Mods\""
@@ -74,27 +79,22 @@ idea.project.settings.runConfigurations {
         workingDirectory = serverRunDir.absolutePath
     }
 }
-
 tasks.register('runServer', JavaExec) {
     group = 'application'
     description = 'Runs the Hytale server with this plugin and default assets.'
 
-    dependsOn 'classes'
+    dependsOn 'prepareRunMods'
 
     classpath = files(serverJarPath)
     mainClass = 'com.hypixel.hytale.Main'
-
     workingDir = serverRunDir
-
     jvmArgs "-Xms4G", "-Xmx10G"
 
     args '--allow-op', "--assets=${assetsZipPath}"
 
-    if (includes_pack.toBoolean()) {
-        args "--mods=${pluginDirForModsArg}"
-    }
 
     if (load_user_mods.toBoolean()) {
         args "--mods=$hytaleHome/UserData/Mods"
     }
 }
+
