@@ -5,7 +5,7 @@ plugins {
 
 ext {
     hytaleHome = "${System.getProperty("user.home")}/AppData/Roaming/Hytale"
-    neoTaleVersion = "0.0.1"
+    neoTaleVersion = "0.0.2"
 }
 
 java {
@@ -58,7 +58,18 @@ tasks.register('prepareRunMods', Sync) {
 }
 
 tasks.named('processResources') {
-    dependsOn 'updatePluginManifest'
+    def srcManifest = file('src/main/resources/manifest.json')
+    inputs.file(srcManifest)
+    inputs.property('modVersion', version.toString())
+    inputs.property('includesPack', includes_pack.toString())
+
+    doLast {
+        def outManifest = file("$buildDir/resources/main/manifest.json")
+        def manifestJson = new groovy.json.JsonSlurper().parseText(srcManifest.text)
+        manifestJson.Version = version.toString()
+        manifestJson.IncludesAssetPack = includes_pack.toBoolean()
+        outManifest.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(manifestJson))
+    }
 }
 
 def pluginDirForModsArg = sourceSets.main.java.srcDirs.first().parentFile.absolutePath
@@ -98,3 +109,6 @@ tasks.register('runServer', JavaExec) {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

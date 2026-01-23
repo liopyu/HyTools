@@ -1,4 +1,4 @@
-package net.liopyu.hytools.system;
+package net.liopyu.hytools.tests;
 
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
@@ -49,7 +49,7 @@ public final class AllEntitySystems {
 
         @Override
         public void handle(int i, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull BreakBlockEvent e) {
-            //  System.out.println("[AllEntitySystems] BreakBlockSystem");
+            System.out.println("[AllEntitySystems] BreakBlockSystem");
         }
 
         @Override
@@ -67,7 +67,7 @@ public final class AllEntitySystems {
 
         @Override
         public void handle(int i, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull UseBlockEvent e) {
-            // System.out.println("[AllEntitySystems] UseBlockSystem");
+            System.out.println("[AllEntitySystems] UseBlockSystem");
         }
 
         @Override
@@ -85,7 +85,7 @@ public final class AllEntitySystems {
 
         @Override
         public void handle(int i, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull PlaceBlockEvent e) {
-            // System.out.println("[AllEntitySystems] PlaceBlockSystem");
+            System.out.println("[AllEntitySystems] PlaceBlockSystem");
         }
 
         @Override
@@ -103,7 +103,7 @@ public final class AllEntitySystems {
 
         @Override
         public void handle(int i, @Nonnull ArchetypeChunk<EntityStore> chunk, @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> buffer, @Nonnull DropItemEvent e) {
-            // System.out.println("[AllEntitySystems] DropItemSystem");
+            System.out.println("[AllEntitySystems] DropItemSystem");
         }
 
         @Override

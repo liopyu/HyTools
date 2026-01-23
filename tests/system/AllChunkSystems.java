@@ -1,4 +1,4 @@
-package net.liopyu.hytools.system;
+package net.liopyu.hytools.tests;
 
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.CommandBuffer;
